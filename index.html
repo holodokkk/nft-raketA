@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NFT ROCKET</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+margin:0;background:#0b0c18;color:white;
+
+font-family:Arial,sans-serif;text-align:center;
+
+}
+
+.app{max-width:430px;margin:auto;padding:20px}
+
+h1{color:#a58bff;letter-spacing:3px}
+
+.balance{
+
+background:#191a2d;padding:15px;
+
+border-radius:15px;margin-bottom:20px;
+
+}
+
+.game{
+
+height:370px;background:linear-gradient(#17152f,#080b19);
+
+border-radius:20px;position:relative;
+
+overflow:hidden;border:1px solid #343050;
+
+}
+
+.multiplier{font-size:48px;font-weight:bold;padding-top:35px}
+
+.rocket{font-size:75px;position:absolute;bottom:40px;left:40%;transition:bottom .2s}
+
+.status{color:#b7b7d4;margin:15px}
+
+input{
+
+width:100%;padding:15px;border-radius:12px;
+
+border:0;background:#191a2d;color:white;
+
+font-size:18px;margin:15px 0;
+
+}
+
+button{
+
+width:100%;padding:18px;border:0;border-radius:14px;
+
+background:#7655ed;color:white;font-size:18px;font-weight:bold;
+
+}
+
+button:disabled{background:#444}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>🚀 NFT ROCKET</h1>
+
+<div class="balance">Баланс: <b id="balance">10000</b> COINS</div>
+
+<div class="game">
+
+<div class="multiplier" id="multiplier">1.00x</div>
+
+<div class="rocket" id="rocket">🚀</div>
+
+<div class="status" id="status">Готов к запуску</div>
+
+</div>
+
+<input id="bet" type="number" value="100" min="1" placeholder="Ставка">
+
+<button id="play" onclick="start()">🚀 Запустить ракету</button>
+
+</div>
+
+<script>
+
+let balance=10000;
+
+let active=false;
+
+let bet=0;
+
+let startTime=0;
+
+let crash=0;
+
+let timer;
+
+function start(){
+
+if(active)return;
+
+bet=Number(document.getElementById('bet').value);
+
+if(bet<1||bet>balance)return alert('Недостаточно монет');
+
+balance-=bet;
+
+active=true;
+
+startTime=Date.now();
+
+crash=1.1+Math.random()*8;
+
+document.getElementById('play').innerText='💰 Забрать';
+
+document.getElementById('status').innerText='Ракета взлетает!';
+
+document.getElementById('play').onclick=cashout;
+
+timer=setInterval(update,50);
+
+}
+
+function update(){
+
+let m=1+((Date.now()-startTime)/1000)*0.3;
+
+document.getElementById('multiplier').innerText=m.toFixed(2)+'x';
+
+document.getElementById('rocket').style.bottom=Math.min(270,(m-1)*35+40)+'px';
+
+if(m>=crash){
+
+clearInterval(timer);
+
+active=false;
+
+document.getElementById('status').innerText='💥 РАКЕТА ВЗОРВАЛАСЬ!';
+
+document.getElementById('play').innerText='🚀 Следующий раунд';
+
+document.getElementById('play').onclick=start;
+
+document.getElementById('rocket').innerText='💥';
+
+}
+
+}
+
+function cashout(){
+
+if(!active)return;
+
+clearInterval(timer);
+
+let m=1+((Date.now()-startTime)/1000)*0.3;
+
+if(m>=crash){update();return}
+
+balance+=Math.floor(bet*m);
+
+active=false;
+
+document.getElementById('balance').innerText=balance;
+
+document.getElementById('status').innerText='Забрано: '+(bet*m).toFixed(0)+' COINS';
+
+document.getElementById('play').innerText='🚀 Следующий раунд';
+
+document.getElementById('play').onclick=start;
+
+}
+
+setInterval(()=>{
+
+document.getElementById('balance').innerText=balance;
